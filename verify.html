@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Document Verification — Srivriddhi Enterprise</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;700&family=DM+Sans:wght@300;400;500&display=swap');
+
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:#0f0f0f;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1.5rem;color:#fff}
+
+.logo-area{text-align:center;margin-bottom:2.5rem}
+.logo-circle{width:64px;height:64px;border-radius:50%;background:#D4A017;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;font-family:'Montserrat',sans-serif;font-size:26px;font-weight:700;color:#fff}
+.brand-main{font-family:'Montserrat',sans-serif;font-weight:600;font-size:18px;letter-spacing:6px;color:#fff;text-transform:uppercase}
+.brand-sub{font-family:'Montserrat',sans-serif;font-weight:300;font-size:10px;letter-spacing:3px;color:#888;margin-top:4px;text-transform:uppercase}
+
+.card{background:#1a1a1a;border:1px solid #2a2a2a;border-radius:20px;padding:2rem;width:100%;max-width:480px;box-shadow:0 20px 60px rgba(0,0,0,0.5)}
+
+.card-title{font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:1.5px;color:#888;margin-bottom:1.25rem}
+
+.search-wrap{display:flex;gap:10px;margin-bottom:1rem}
+.search-wrap input{flex:1;background:#111;border:1.5px solid #333;border-radius:10px;padding:12px 16px;color:#fff;font-size:14px;font-family:'DM Sans',sans-serif;outline:none;text-transform:uppercase;letter-spacing:1px;transition:border-color .15s}
+.search-wrap input::placeholder{color:#555;text-transform:none;letter-spacing:0}
+.search-wrap input:focus{border-color:#D4A017;box-shadow:0 0 0 3px rgba(212,160,23,.1)}
+.btn-verify{background:#D4A017;color:#fff;border:none;border-radius:10px;padding:12px 20px;font-size:13px;font-weight:600;font-family:'DM Sans',sans-serif;cursor:pointer;white-space:nowrap;transition:all .15s}
+.btn-verify:hover{background:#b8880f;transform:translateY(-1px)}
+.btn-verify:active{transform:translateY(0)}
+
+/* RESULT */
+.result{border-radius:14px;padding:1.25rem;display:none;margin-top:1rem;animation:fadeIn .3s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+.result-valid{background:#0d1f14;border:1px solid #1a4a2a}
+.result-invalid{background:#1f0d0d;border:1px solid #4a1a1a}
+.result-cancelled{background:#1f1a0d;border:1px solid #4a3a1a}
+
+.result-header{display:flex;align-items:center;gap:10px;margin-bottom:1rem;padding-bottom:.75rem;border-bottom:1px solid rgba(255,255,255,.06)}
+.result-icon{font-size:22px}
+.result-status-text{font-size:15px;font-weight:600}
+.result-status-text.valid{color:#4ade80}
+.result-status-text.invalid{color:#f87171}
+.result-status-text.cancelled{color:#fbbf24}
+.result-docid{font-size:11px;color:#666;margin-top:2px;font-family:'Montserrat',sans-serif;letter-spacing:1px}
+
+.detail-row{display:flex;justify-content:space-between;align-items:flex-start;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.04);font-size:13px;gap:12px}
+.detail-row:last-child{border-bottom:none}
+.dk{color:#666;font-size:12px;font-weight:500;min-width:110px;flex-shrink:0}
+.dv{color:#ddd;text-align:right;word-break:break-word}
+.dv.gold{color:#D4A017;font-weight:600;font-family:'Montserrat',sans-serif;letter-spacing:.5px}
+.dv.green{color:#4ade80;font-weight:600}
+.dv.red{color:#f87171;font-weight:600}
+.dv.orange{color:#fbbf24;font-weight:600}
+
+.invalid-msg{color:#f87171;font-size:13px;line-height:1.7}
+.invalid-msg strong{display:block;font-size:15px;margin-bottom:6px}
+
+.hint{text-align:center;font-size:12px;color:#444;margin-top:1rem;line-height:1.6}
+.hint a{color:#D4A017;text-decoration:none}
+
+/* Loading */
+.loading{display:none;text-align:center;padding:1rem;color:#555;font-size:13px}
+.spinner{width:20px;height:20px;border:2px solid #333;border-top-color:#D4A017;border-radius:50%;animation:spin .6s linear infinite;margin:0 auto 8px}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* Auto-detect banner */
+.auto-banner{background:rgba(212,160,23,.1);border:1px solid rgba(212,160,23,.25);border-radius:10px;padding:10px 14px;margin-bottom:1rem;font-size:12.5px;color:#D4A017;display:none;align-items:center;gap:8px}
+.auto-banner.show{display:flex}
+
+footer{margin-top:2rem;text-align:center;font-size:11px;color:#333}
+footer a{color:#555;text-decoration:none}
+</style>
+</head>
+<body>
+
+<div class="logo-area">
+  <div class="logo-circle" id="logo-circle">S</div>
+  <div class="brand-main">SRIVRIDDHI</div>
+  <div class="brand-sub">Enterprise</div>
+</div>
+
+<div class="card">
+  <div class="card-title">🔍 Document Verification</div>
+
+  <div class="auto-banner" id="auto-banner">
+    <span>🔗</span>
+    <span id="auto-banner-text">QR se document number detect hua — verify ho raha hai...</span>
+  </div>
+
+  <div class="search-wrap">
+    <input type="text" id="doc-input" placeholder="Doc No. daalo — SVE-2026-BL-0001"
+      oninput="this.value=this.value.toUpperCase()"
+      onkeydown="if(event.key==='Enter')verify()">
+    <button class="btn-verify" onclick="verify()">Verify</button>
+  </div>
+
+  <div class="loading" id="loading">
+    <div class="spinner"></div>
+    Checking...
+  </div>
+
+  <div class="result" id="result"></div>
+
+  <div class="hint">
+    Yeh system Srivriddhi Enterprise ke issued documents verify karta hai.<br>
+    QR scan karne par automatic verify hota hai.
+  </div>
+</div>
+
+<footer>
+  &copy; 2026 Srivriddhi Enterprise &nbsp;|&nbsp;
+  <a href="https://srivriddhi.com">srivriddhi.com</a>
+</footer>
+
+<script>
+// ============================================================
+// CONFIGURATION — Apna GitHub username aur repo name yahan daalo
+// ============================================================
+const CONFIG = {
+  // GitHub raw JSON file ka URL — neeche setup guide mein explain hai
+  // Format: https://raw.githubusercontent.com/USERNAME/REPO/main/documents.json
+  dataUrl: 'documents.json',   // Same folder mein documents.json rakhna hoga
+  companyName: 'SRIVRIDDHI Enterprise',
+  logoLetter: 'S',
+  brandColor: '#D4A017'
+};
+
+// ============================================================
+// AUTO-DETECT from URL ?id= param (QR code se aata hai)
+// ============================================================
+window.addEventListener('load', function() {
+  const params = new URLSearchParams(window.location.search);
+  const idParam = params.get('id');
+  if (idParam) {
+    const input = document.getElementById('doc-input');
+    input.value = idParam.toUpperCase();
+    const banner = document.getElementById('auto-banner');
+    document.getElementById('auto-banner-text').textContent =
+      'QR se detect hua: ' + idParam.toUpperCase() + ' — verify ho raha hai...';
+    banner.classList.add('show');
+    setTimeout(() => verify(), 600);
+  }
+});
+
+// ============================================================
+// VERIFY FUNCTION
+// ============================================================
+async function verify() {
+  const docId = document.getElementById('doc-input').value.trim().toUpperCase();
+  if (!docId) {
+    showResult('empty', null);
+    return;
+  }
+
+  document.getElementById('loading').style.display = 'block';
+  document.getElementById('result').style.display = 'none';
+
+  try {
+    // Fetch documents.json from GitHub Pages
+    const res = await fetch(CONFIG.dataUrl + '?t=' + Date.now()); // cache bust
+    if (!res.ok) throw new Error('Data file not found');
+    const data = await res.json();
+    const docs = data.docs || data; // support both {docs:[]} and [] formats
+
+    document.getElementById('loading').style.display = 'none';
+
+    const found = docs.find(d => d.id === docId);
+    if (found) {
+      showResult(found.status, found);
+    } else {
+      showResult('notfound', null, docId);
+    }
+  } catch(e) {
+    document.getElementById('loading').style.display = 'none';
+    showResult('error', null);
+  }
+}
+
+// ============================================================
+// RENDER RESULT
+// ============================================================
+function showResult(type, doc, docId) {
+  const el = document.getElementById('result');
+  el.style.display = 'block';
+
+  if (type === 'issued') {
+    const dateStr = doc.date
+      ? new Date(doc.date).toLocaleDateString('en-IN', {day:'2-digit', month:'long', year:'numeric'})
+      : '—';
+    const issuedOn = doc.createdAt
+      ? new Date(doc.createdAt).toLocaleString('en-IN')
+      : '—';
+    el.className = 'result result-valid';
+    el.innerHTML = `
+      <div class="result-header">
+        <div class="result-icon">✅</div>
+        <div>
+          <div class="result-status-text valid">Verified — Genuine Document</div>
+          <div class="result-docid">${doc.id}</div>
+        </div>
+      </div>
+      ${row('Document No.', doc.id, 'gold')}
+      ${row('Date', dateStr)}
+      ${row('Type', doc.type)}
+      ${row('Priority', doc.priority)}
+      ${row('Reference No.', doc.refNo || '—')}
+      ${row('Issued To', doc.toName + (doc.toCompany ? ', ' + doc.toCompany : ''))}
+      ${row('Subject', doc.subject)}
+      ${row('Issued By', doc.issuedBy + (doc.designation ? ' (' + doc.designation + ')' : ''))}
+      ${row('Status', 'ISSUED', 'green')}
+      ${row('Issued On', issuedOn)}`;
+
+  } else if (type === 'cancelled') {
+    const dateStr = doc.date
+      ? new Date(doc.date).toLocaleDateString('en-IN', {day:'2-digit', month:'long', year:'numeric'})
+      : '—';
+    el.className = 'result result-cancelled';
+    el.innerHTML = `
+      <div class="result-header">
+        <div class="result-icon">⚠️</div>
+        <div>
+          <div class="result-status-text cancelled">Document Cancelled</div>
+          <div class="result-docid">${doc.id}</div>
+        </div>
+      </div>
+      ${row('Document No.', doc.id, 'gold')}
+      ${row('Date', dateStr)}
+      ${row('Type', doc.type)}
+      ${row('Issued To', doc.toName)}
+      ${row('Subject', doc.subject)}
+      ${row('Status', 'CANCELLED', 'orange')}
+      <div style="margin-top:10px;font-size:12px;color:#fbbf24;line-height:1.6">
+        ⚠️ Yeh document cancel kar diya gaya hai. Iska use nahi kiya jaana chahiye.
+      </div>`;
+
+  } else if (type === 'draft') {
+    el.className = 'result result-cancelled';
+    el.innerHTML = `
+      <div class="result-header">
+        <div class="result-icon">📝</div>
+        <div>
+          <div class="result-status-text cancelled">Draft — Not Officially Issued</div>
+          <div class="result-docid">${doc.id}</div>
+        </div>
+      </div>
+      <div class="invalid-msg" style="color:#fbbf24">
+        Yeh document officially issue nahi hua hai. Iska koi official value nahi hai.
+      </div>`;
+
+  } else if (type === 'notfound') {
+    el.className = 'result result-invalid';
+    el.innerHTML = `
+      <div class="result-header">
+        <div class="result-icon">❌</div>
+        <div>
+          <div class="result-status-text invalid">Document Not Found</div>
+          <div class="result-docid">${docId || '—'}</div>
+        </div>
+      </div>
+      <div class="invalid-msg">
+        <strong>Yeh document registered nahi hai</strong>
+        Document number <strong style="color:#fca5a5">${docId || ''}</strong> hamare system mein exist nahi karta.<br><br>
+        Possible reasons:<br>
+        • Document number galat hai<br>
+        • Document fake / tampered hai<br>
+        • Purana document jo system mein nahi hai<br><br>
+        Confirmation ke liye directly sampark karein:<br>
+        <span style="color:#D4A017">info@srivriddhi.com</span>
+      </div>`;
+
+  } else if (type === 'error') {
+    el.className = 'result result-invalid';
+    el.innerHTML = `
+      <div class="result-header">
+        <div class="result-icon">⚙️</div>
+        <div><div class="result-status-text invalid">System Error</div></div>
+      </div>
+      <div class="invalid-msg">
+        Documents data load nahi ho saka. GitHub Pages setup check karein ya thodi der baad try karein.
+      </div>`;
+
+  } else if (type === 'empty') {
+    el.className = 'result result-invalid';
+    el.innerHTML = `
+      <div class="result-header">
+        <div class="result-icon">💡</div>
+        <div><div class="result-status-text" style="color:#888">Document number daalo</div></div>
+      </div>
+      <div class="invalid-msg" style="color:#666">
+        Upar input mein document number type karein, jaise:<br>
+        <span style="color:#D4A017;font-family:monospace">SVE-2026-BL-0001</span>
+      </div>`;
+  }
+}
+
+function row(key, val, cls) {
+  return `<div class="detail-row">
+    <span class="dk">${key}</span>
+    <span class="dv ${cls||''}">${val||'—'}</span>
+  </div>`;
+}
+</script>
+</body>
+</html>
